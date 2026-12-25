@@ -1,0 +1,192 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiên Lộ - Nghịch Thiên Tu Tiên</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#10182b;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ text-align:center;padding:22px;
+ background:linear-gradient(120deg,#152d50,#583c62);
+ border-bottom:2px solid #d9ae60;
+}
+h1{color:#ffd778;margin:0}
+main{max-width:750px;margin:auto;padding:12px}
+.card{
+ background:#1c2943;border:1px solid #65738e;
+ border-radius:14px;padding:15px;margin-bottom:12px;
+}
+h2{color:#ffd778;font-size:18px}
+.character{text-align:center;font-size:65px}
+.realm{text-align:center;color:#ffd778;font-size:22px;font-weight:bold}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:#101a30;padding:12px;border-radius:8px}
+button{
+ width:100%;padding:13px;margin:5px 0;
+ border:0;border-radius:9px;
+ background:#a77b38;color:white;
+ font-weight:bold;font-size:15px;
+}
+button:active{opacity:.7}
+.bar{height:12px;background:#080e19;border-radius:10px;overflow:hidden}
+.fill{height:100%;background:#55d69b;width:0%}
+.log{
+ height:140px;overflow:auto;background:#0b1323;
+ padding:10px;border-radius:8px;font-size:13px;
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>☯ TIÊN LỘ ☯</h1>
+<p>NGHỊCH THIÊN TU TIÊN</p>
+</header>
+
+<main>
+<div class="card">
+ <div class="character">🧙🏻‍♂️</div>
+ <div class="realm" id="realm">Phàm Nhân</div>
+ <p style="text-align:center" id="level">Cấp 1</p>
+ <div class="stats">
+  <div class="stat">❤️ Sinh lực: <b id="hp">100</b></div>
+  <div class="stat">⚔️ Chiến lực: <b id="power">10</b></div>
+  <div class="stat">✨ Tu vi: <b id="xp">0/100</b></div>
+  <div class="stat">💎 Linh thạch: <b id="gold">100</b></div>
+ </div>
+ <p>Thanh tu vi</p>
+ <div class="bar"><div class="fill" id="bar"></div></div>
+</div>
+
+<div class="card">
+<h2>🧘 Tu luyện</h2>
+<button onclick="train()">Hấp thu linh khí (+20 tu vi)</button>
+<button onclick="breakthrough()">⚡ Đột phá cảnh giới</button>
+</div>
+
+<div class="card">
+<h2>⚔️ Chiến đấu</h2>
+<div class="character">🐉</div>
+<p style="text-align:center">Yêu thú bí cảnh</p>
+<button onclick="fight()">Tấn công yêu thú</button>
+<button onclick="heal()">🍵 Hồi máu (10 linh thạch)</button>
+</div>
+
+<div class="card">
+<h2>🎒 Túi hành trang</h2>
+<p>🗡️ Kiếm gỗ: +2 chiến lực</p>
+<p>🍀 Tụ Khí Đan: <b id="potion">3</b></p>
+<button onclick="usePotion()">Sử dụng Tụ Khí Đan</button>
+</div>
+
+<div class="card">
+<h2>📜 Nhật ký tu tiên</h2>
+<div class="log" id="log">Chào mừng đạo hữu bước vào tiên lộ!</div>
+</div>
+</main>
+
+<script>
+let level=1,xp=0,need=100;
+let hp=100,power=10,gold=100,potion=3,realm=0;
+
+const realms=[
+"Phàm Nhân","Luyện Khí","Trúc Cơ",
+"Kim Đan","Nguyên Anh","Hóa Thần",
+"Luyện Hư","Hợp Thể","Đại Thừa","Độ Kiếp"
+];
+
+function message(t){
+ document.getElementById("log").innerHTML=
+ t+"<br>"+document.getElementById("log").innerHTML;
+}
+
+function update(){
+ document.getElementById("realm").innerText=realms[realm];
+ document.getElementById("level").innerText="Cấp "+level;
+ document.getElementById("hp").innerText=hp;
+ document.getElementById("power").innerText=power;
+ document.getElementById("xp").innerText=xp+"/"+need;
+ document.getElementById("gold").innerText=gold;
+ document.getElementById("potion").innerText=potion;
+ document.getElementById("bar").style.width=(xp/need*100)+"%";
+ localStorage.setItem("tienlo",JSON.stringify({
+ level,xp,need,hp,power,gold,potion,realm
+ }));
+}
+
+function train(){
+ xp+=20;
+ if(xp>=need){
+  xp=need;
+  message("✨ Tu vi đã viên mãn!");
+ }else{
+  message("🧘 Hấp thu linh khí thành công!");
+ }
+ update();
+}
+
+function breakthrough(){
+ if(xp<need){
+  message("⚠️ Tu vi chưa đủ để đột phá!");
+  return;
+ }
+ if(realm>=realms.length-1){
+  message("☯ Bạn đã đạt cảnh giới tối cao!");
+  return;
+ }
+ xp=0;realm++;level++;
+ need=Math.floor(need*1.5);
+ power+=10;hp=100;
+ message("⚡ Đột phá thành công: "+realms[realm]);
+ update();
+}
+
+function fight(){
+ if(hp<=0){
+  message("💫 Bạn đang trọng thương, hãy hồi máu!");
+  return;
+ }
+ let damage=10+Math.floor(Math.random()*15);
+ hp=Math.max(0,hp-damage);
+ if(hp===0){
+  message("💫 Bạn đã bị yêu thú đánh bại!");
+ }else{
+  let reward=10+Math.floor(Math.random()*15);
+  gold+=10;
+  xp=Math.min(need,xp+reward);
+  message("⚔️ Chiến thắng! Nhận "+reward+" tu vi.");
+ }
+ update();
+}
+
+function heal(){
+ if(gold<10){message("Không đủ linh thạch!");return;}
+ gold-=10;hp=Math.min(100,hp+40);
+ message("🍵 Hồi phục sinh lực!");
+ update();
+}
+
+function usePotion(){
+ if(potion<=0){message("Đã hết Tụ Khí Đan!");return;}
+ potion--;hp=Math.min(100,hp+30);
+ message("🍀 Sử dụng Tụ Khí Đan!");
+ update();
+}
+
+let saved=localStorage.getItem("tienlo");
+if(saved){
+ try{
+  let data=JSON.parse(saved);
+  ({level,xp,need,hp,power,gold,potion,realm}=data);
+ }catch(e){}
+}
+update();
+</script>
+</body>
+</html>
